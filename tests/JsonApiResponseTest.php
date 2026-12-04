@@ -242,7 +242,7 @@ class JsonApiResponseTest extends TestCase
 
     public function test_server_with_included_tags(): void
     {
-        $forge = new Forge('123', $http = Mockery::mock(Client::class));
+        $forge = new Forge('123', $this->fakeHttpClient());
 
         $jsonApiPayload = json_encode([
             'data' => [
@@ -272,10 +272,7 @@ class JsonApiResponseTest extends TestCase
             ],
         ]);
 
-        $http->shouldReceive('request')
-            ->once()
-            ->with('GET', 'orgs/org-123/servers/42', ['query' => ['include' => 'tags']])
-            ->andReturn(new Response(200, [], $jsonApiPayload));
+        $this->expectRequest('GET', 'orgs/org-123/servers/42', ['query' => ['include' => 'tags']], new Response(200, [], $jsonApiPayload));
 
         $server = $forge->server('org-123', 42, ['include' => 'tags']);
 
@@ -292,7 +289,7 @@ class JsonApiResponseTest extends TestCase
 
     public function test_site_with_included_tags(): void
     {
-        $forge = new Forge('123', $http = Mockery::mock(Client::class));
+        $forge = new Forge('123', $this->fakeHttpClient());
 
         $jsonApiPayload = json_encode([
             'data' => [
@@ -314,10 +311,7 @@ class JsonApiResponseTest extends TestCase
             ],
         ]);
 
-        $http->shouldReceive('request')
-            ->once()
-            ->with('GET', 'orgs/org-123/sites/7', ['query' => ['include' => 'tags']])
-            ->andReturn(new Response(200, [], $jsonApiPayload));
+        $this->expectRequest('GET', 'orgs/org-123/sites/7', ['query' => ['include' => 'tags']], new Response(200, [], $jsonApiPayload));
 
         $site = $forge->organizationSite('org-123', 7, ['include' => 'tags']);
 
@@ -328,7 +322,7 @@ class JsonApiResponseTest extends TestCase
 
     public function test_site_with_included_single_relationship(): void
     {
-        $forge = new Forge('123', $http = Mockery::mock(Client::class));
+        $forge = new Forge('123', $this->fakeHttpClient());
 
         $jsonApiPayload = json_encode([
             'data' => [
@@ -351,10 +345,7 @@ class JsonApiResponseTest extends TestCase
             ],
         ]);
 
-        $http->shouldReceive('request')
-            ->once()
-            ->with('GET', 'orgs/org-123/sites/7', ['query' => ['include' => 'latestDeployment']])
-            ->andReturn(new Response(200, [], $jsonApiPayload));
+        $this->expectRequest('GET', 'orgs/org-123/sites/7', ['query' => ['include' => 'latestDeployment']], new Response(200, [], $jsonApiPayload));
 
         $site = $forge->organizationSite('org-123', 7, ['include' => 'latestDeployment']);
 
@@ -368,7 +359,7 @@ class JsonApiResponseTest extends TestCase
 
     public function test_server_collection_propagates_included_document(): void
     {
-        $forge = new Forge('123', $http = Mockery::mock(Client::class));
+        $forge = new Forge('123', $this->fakeHttpClient());
 
         $jsonApiPayload = json_encode([
             'data' => [
@@ -395,10 +386,7 @@ class JsonApiResponseTest extends TestCase
             ],
         ]);
 
-        $http->shouldReceive('request')
-            ->once()
-            ->with('GET', 'orgs/org-123/servers', ['query' => ['include' => 'tags']])
-            ->andReturn(new Response(200, [], $jsonApiPayload));
+        $this->expectRequest('GET', 'orgs/org-123/servers', ['query' => ['include' => 'tags']], new Response(200, [], $jsonApiPayload));
 
         $servers = $forge->servers('org-123', ['include' => 'tags']);
 
