@@ -20,8 +20,9 @@ jobs:
       fail-fast: true
       matrix:
         php: [8.2, 8.3, 8.4, 8.5]
+        guzzle: [7, 8]
 
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }} - Guzzle ${{ matrix.guzzle }}
 
     steps:
       - name: Checkout code
@@ -39,7 +40,9 @@ jobs:
           coverage: none
 
       - name: Install dependencies
-        run: composer update --prefer-dist --no-interaction --no-progress
+        run: composer update --prefer-dist --no-interaction --no-progress --with="guzzlehttp/guzzle:^${GUZZLE_VERSION}"
+        env:
+          GUZZLE_VERSION: ${{ matrix.guzzle }}
 
       - name: Execute tests
         run: vendor/bin/phpunit
