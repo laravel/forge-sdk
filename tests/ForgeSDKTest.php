@@ -1130,6 +1130,49 @@ class ForgeSDKTest extends TestCase
         $this->assertEquals(['name' => ['The name is required.']], $e->errors());
     }
 
+    public function test_validation_exception_message_includes_the_errors()
+    {
+        $forge = new Forge('123', $this->fakeHttpClient());
+
+        $this->expectRequest('POST', 'orgs/org-123/servers/1/sites', ['json' => ['name' => 'example.com']], new Response(422, [], json_encode([
+            'message' => 'The name has already been taken. (and 1 more error)',
+            'errors' => [
+                'name' => ['The name has already been taken.'],
+                'php_version' => ['The selected php version is invalid.'],
+            ],
+        ])));
+
+        try {
+            $forge->createSite('org-123', 1, ['name' => 'example.com']);
+        } catch (ValidationException $e) {
+        }
+
+        $this->assertSame('The given data failed to pass validation. The name has already been taken. (and 1 more error)', $e->getMessage());
+        $this->assertSame(['name' => ['The name has already been taken.'], 'php_version' => ['The selected php version is invalid.']], $e->errors()['errors']);
+    }
+
+    public function test_validation_exception_message_with_flat_errors()
+    {
+        $exception = new ValidationException(['name' => ['The name is required.']]);
+
+        $this->assertSame('The given data failed to pass validation. The name is required.', $exception->getMessage());
+    }
+
+    public function test_validation_exception_falls_back_to_generic_message_for_unparseable_body()
+    {
+        $forge = new Forge('123', $this->fakeHttpClient());
+
+        $this->expectRequest('GET', 'orgs/org-123/recipes', [], new Response(422, [], 'Unprocessable'));
+
+        try {
+            $forge->recipes('org-123');
+        } catch (ValidationException $e) {
+        }
+
+        $this->assertSame('The given data failed to pass validation.', $e->getMessage());
+        $this->assertSame([], $e->errors());
+    }
+
     public function test_handling_404_errors()
     {
         $this->expectException(NotFoundException::class);

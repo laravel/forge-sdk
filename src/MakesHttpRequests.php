@@ -98,7 +98,9 @@ trait MakesHttpRequests
     protected function handleRequestError(ResponseInterface $response): never
     {
         if ($response->getStatusCode() == 422) {
-            throw new ValidationException(json_decode((string) $response->getBody(), true));
+            $errors = json_decode((string) $response->getBody(), true);
+
+            throw new ValidationException(is_array($errors) ? $errors : []);
         }
 
         if ($response->getStatusCode() === 403) {
