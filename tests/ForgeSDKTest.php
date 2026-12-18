@@ -1259,7 +1259,7 @@ class ForgeSDKTest extends TestCase
         $timestamp = strtotime(date('Y-m-d H:i:s'));
 
         $this->expectRequest('GET', 'orgs/org-123/servers', [], new Response(429, [
-            'x-ratelimit-reset' => $timestamp,
+            'x-ratelimit-reset' => (string) $timestamp,
         ], 'Too Many Attempts.'));
 
         try {
